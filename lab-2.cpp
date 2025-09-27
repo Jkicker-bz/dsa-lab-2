@@ -84,7 +84,7 @@ void printUsers(User* head) {
 	}
 	cout << "NULL\n";
 }
-/*
+
 // Authorize Function
 bool authorize(User* head, const string& username, const string& action){
 	User* current = head;
@@ -93,22 +93,13 @@ bool authorize(User* head, const string& username, const string& action){
 	}
 	else current = findUser(head, username);
 
-	if(current->role == "admin"){
-	  return true;
+	for(size_t i = 0; i < current->permissions.size(); ++i){
+	    if(current->permissions[i] == action)
+	    return true;
 	}
-        else if (current->role == "editor") {
-            if (action == "view" || action == "edit" || action == "create") {
-                   return true;
-            }
-                return false;
-        }
-	else if (current->role == "viewer" ){
-    	return (action == "view");
-	}
-	else
-    	return false;
+	return false;
 }
-*/
+
 int main() {
     // Write code here to test your implementation
 	User* head = nullptr;
@@ -119,9 +110,9 @@ int main() {
 	cout << (insertUser(head, "david", "password123") ? "Inserted\n" : "Duplicate\n");
 	printUsers(head);
 
-  //  cout << (authorize(head, "alice", "create") ? "Allowed\n" : "Denied\n");
-  //  cout << (authorize(head, "david", "edit") ? "Allowed\n" : "Denied\n");
-  //  cout << (authorize(head, "charlie", "create") ? "Allowed\n" : "Denied\n");
-
+	cout << (authorize(head, "alice", "create") ? "Allowed\n" : "Denied\n");
+	cout << (authorize(head, "david", "view") ? "Allowed\n" : "Denied\n");
+	cout << (authorize(head, "charlie", "delete") ? "Allowed\n" : "Denied\n");
+	cout << (authorize(head, "not_a_user", "view") ? "Allowed\n" : "Denied\n");
     return 0;
 }
