@@ -2,24 +2,25 @@
 // *using lab#1 code as a foundation
 #include <iostream>
 #include <string>
+#include <vector>
 using namespace std;
 
 struct User {
     string username;
     string password;
-    string role;      // Authorization role:"admin", "editor", "viewer"
+    vector<string> permissions;      // Fine-grained authorization for permissions : "admin" , "viewer", "editor"
     User* next;
 
- User(const string& u, const string& p, const string& r = "viewer") {
+ User(const string& u, const string& p, const vector<string>& perms = {"view"}) {
         username = u;
         password = p;
-        role = r;
+        permissions = perms;
         next = nullptr;
     }
 };
 
 // Inserts a new (username, password) at the END of the list.
-bool insertUser(User*& head, const string& username, const string& password, const string& role = "viewer") {
+bool insertUser(User*& head, const string& username, const string& password, const vector<string>& permissions = {"view"}) {
    User* current = head;
 
 	while (current != nullptr) {
@@ -28,7 +29,7 @@ bool insertUser(User*& head, const string& username, const string& password, con
 	}
 	current = current->next;
      }
-	User* newUser = new User(username, password, role);
+	User* newUser = new User(username, password, permissions);
 	if(head == nullptr) {
 	    head = newUser;
 	    return true;
@@ -41,8 +42,7 @@ bool insertUser(User*& head, const string& username, const string& password, con
 	current->next = newUser;
 
     return true;
-}
-// Find User
+}// Find User
 User* findUser(User* head, const string& username) {
 
     User* current = head;
@@ -74,12 +74,18 @@ void printUsers(User* head) {
 	cout << "User List: ";
 	User* current = head;
 	while (current != nullptr){
-	    cout << current->username << "(" << current->role << ")"  << " -> ";
+	    cout << current->username << "({";
+		for(size_t i = 0; i < current->permissions.size(); i++){
+		    cout << current->permissions[i];
+		    if(i != current->permissions.size()-1) cout << ", ";
+		}
+	    cout << "}) -> ";
 	    current = current->next;
 	}
 	cout << "NULL\n";
 }
-// Authorize Function 
+/*
+// Authorize Function
 bool authorize(User* head, const string& username, const string& action){
 	User* current = head;
 	if (findUser(head, username) == nullptr){
@@ -102,29 +108,20 @@ bool authorize(User* head, const string& username, const string& action){
 	else
     	return false;
 }
-
+*/
 int main() {
     // Write code here to test your implementation
 	User* head = nullptr;
 
-	cout << (insertUser(head, "alice", "1234") ? "Inserted\n" : "Duplicate\n");
-	printUsers(head);
-
+	cout << (insertUser(head, "alice", "1234", {"create", "edit", "delete", "view"}) ? "Inserted\n" : "Duplicate\n");
 	cout << (insertUser(head, "bob", "abcd") ? "Inserted\n" : "Duplicate\n");
+	cout << (insertUser(head, "charlie", "pass", {"view", "edit"}) ? "Inserted\n" : "Duplicate\n");
+	cout << (insertUser(head, "david", "password123") ? "Inserted\n" : "Duplicate\n");
 	printUsers(head);
 
-	cout << (insertUser(head, "alice", "xxxx") ? "Inserted\n" : "Duplicate\n");
-	printUsers(head);
-
-	cout << (insertUser(head, "charlie", "pass", "admin") ? "Inserted\n" : "Duplicate\n");
-	printUsers(head);
-
-	cout << (insertUser(head, "david", "password123", "editor") ? "Inserted\n" : "Duplicate\n");
-	printUsers(head);
-
-    cout << (authorize(head, "alice", "create") ? "Allowed\n" : "Denied\n");
-    cout << (authorize(head, "david", "edit") ? "Allowed\n" : "Denied\n");
-    cout << (authorize(head, "charlie", "create") ? "Allowed\n" : "Denied\n");
+  //  cout << (authorize(head, "alice", "create") ? "Allowed\n" : "Denied\n");
+  //  cout << (authorize(head, "david", "edit") ? "Allowed\n" : "Denied\n");
+  //  cout << (authorize(head, "charlie", "create") ? "Allowed\n" : "Denied\n");
 
     return 0;
 }
