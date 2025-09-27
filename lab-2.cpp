@@ -19,10 +19,7 @@ struct User {
 };
 
 // Inserts a new (username, password) at the END of the list.
-// If username already exists, do NOT insert a duplicate; return false.
-// Otherwise insert and return true.
-// Time Complexity: O(n)
-bool insertUser(User*& head, const string& username, const string& password) {
+bool insertUser(User*& head, const string& username, const string& password, const string& role = "viewer") {
    User* current = head;
 
 	while (current != nullptr) {
@@ -31,7 +28,7 @@ bool insertUser(User*& head, const string& username, const string& password) {
 	}
 	current = current->next;
      }
-	User* newUser = new User(username, password);
+	User* newUser = new User(username, password, role);
 	if(head == nullptr) {
 	    head = newUser;
 	    return true;
@@ -45,7 +42,6 @@ bool insertUser(User*& head, const string& username, const string& password) {
 
     return true;
 }
-
 // Returns true if (username, password) matches an existing node; false otherwise.
 bool authenticate(User* head, const string& username, const string& password) {
    User* current = head;
@@ -65,7 +61,7 @@ void printUsers(User* head) {
 	cout << "User List: ";
 	User* current = head;
 	while (current != nullptr){
-	    cout << current->username << " | " << current->role << " -> ";
+	    cout << current->username << "(" << current->role << ")"  << " -> ";
 	    current = current->next;
 	}
 	cout << "NULL\n";
@@ -84,7 +80,7 @@ int main() {
 	cout << (insertUser(head, "alice", "xxxx") ? "Inserted\n" : "Duplicate\n");
 	printUsers(head);
 
-	cout << (insertUser(head, "charlie", "pass") ? "Inserted\n" : "Duplicate\n");
+	cout << (insertUser(head, "charlie", "pass", "admin") ? "Inserted\n" : "Duplicate\n");
 	printUsers(head);
 
 	cout << (insertUser(head, "david", "password123") ? "Inserted\n" : "Duplicate\n");
